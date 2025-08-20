@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { CreateUserDto, LoginUserDto, UpdatePasswordDto } from '../users/dto/user.dto';
 import { User } from '../users/schemas/user.schema';
+import { MailService } from '../mail/mail.service';
 
 // Interface for JWT payload (what gets stored in the token)
 export interface JwtPayload {
@@ -27,6 +28,7 @@ export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
+    private mailService: MailService,
   ) {}
 
   // Registers a new user
@@ -80,6 +82,13 @@ export class AuthService {
     };
 
     const access_token = this.jwtService.sign(payload);
+
+    // Send welcome email
+    await this.mailService.sendEmail({
+      to: user.email,
+      subject: 'Welcome to Our Platform',
+      text: `Hello ${user.name},\n\nYou just logged in. If it wasn't you, please contact change your password and contact support.\n\nBest,\nThe Team`,
+    });
 
     return {
       access_token,

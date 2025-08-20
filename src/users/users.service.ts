@@ -4,11 +4,13 @@ import { Model } from 'mongoose';
 import * as bcrypt from 'bcryptjs';
 import { User } from './schemas/user.schema';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user.dto';
+import { MailService } from '../mail/mail.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
+    private mailService: MailService,
   ) {}
 
   // Creates a new user in the DB
@@ -52,6 +54,13 @@ export class UsersService {
 
     // Save to DB
     const savedUser = await newUser.save();
+
+    // Send welcome email
+    await this.mailService.sendEmail({
+      to: email,
+      subject: 'Welcome to Our Platform',
+      text: `Hello ${name},\n\nWelcome to our Platform! We're glad to have you on board.\n\nBest,\nThe Team`,
+    });
 
     // Return user without password field
     const { password: _, ...userWithoutPassword } = savedUser.toObject();
