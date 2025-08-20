@@ -6,9 +6,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
   app.useGlobalPipes(new ValidationPipe({
-    whitelist: true, // Remove properties that don't have decorators
-    forbidNonWhitelisted: true, // Throw error if unknown properties are provided
-    transform: true, // Automatically transform payloads to DTO instances
+    whitelist: true, 
+    forbidNonWhitelisted: true,
+    transform: true, 
   }));
 
   await app.listen(process.env.PORT ?? 3000);
