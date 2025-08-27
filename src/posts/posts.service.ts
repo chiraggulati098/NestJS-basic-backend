@@ -56,4 +56,28 @@ export class PostsService {
     }
     return post;
   }
+
+  async getAllPostsPaginated(page: number = 1): Promise<{ posts: Post[], totalPages: number, currentPage: number, totalPosts: number }> {
+    const limit = 20;
+    const skip = (page - 1) * limit;
+
+    const [posts, totalPosts] = await Promise.all([
+      this.postModel
+        .find()
+        .sort({ createdAt: -1 }) 
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.postModel.countDocuments().exec()
+    ]);
+
+    const totalPages = Math.ceil(totalPosts / limit);
+
+    return {
+      posts,
+      totalPages,
+      currentPage: page,
+      totalPosts
+    };
+  }
 }

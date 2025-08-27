@@ -1,7 +1,7 @@
-import { Controller, Get, Post, Put, Delete, Body, UseGuards, Request, Param } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, UseGuards, Request, Param, Query } from '@nestjs/common';
 import { PostsService } from './posts.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CreatePostDto, UpdatePostDto } from './dto/post.dto';
+import { CreatePostDto, UpdatePostDto, FeedQueryDto } from './dto/post.dto';
 
 @Controller('posts')
 @UseGuards(JwtAuthGuard) 
@@ -14,6 +14,13 @@ export class PostsController {
     const userId = req.user._id || req.user.id;
     const username = req.user.username; 
     return this.postsService.create(userId, username, createPostDto);
+  }
+
+  // Get feed with pagination - GET /posts/feed?page=1
+  @Get('feed')
+  async getFeed(@Query() query: FeedQueryDto) {
+    const page = query.page || 1;
+    return this.postsService.getAllPostsPaginated(page);
   }
 
   // Get all posts by username - GET /posts/:username
